@@ -1,8 +1,21 @@
-# unbrowse-pc-build-skill
+# PC Build Skill: best-value PC builds in seconds
 
-Agent skill and Python harness: research a PC build on Reddit, then price the parts across Singapore shops with [Unbrowse](https://github.com/unbrowse-ai/unbrowse).
+Research a PC on Reddit, then price a best-value build across Singapore shops. Once each shop has been learned, Dynacore answers in about 0.3 s, Reddit in about 0.6 s, Amazon.sg in about 1 s, and Carousell in 3–5 s. Those calls run side by side, so the fan-out waits on the slowest shop, about 4 seconds in the recorded snapshot, not the sum.
 
-Dynacore (Shopify `suggest.json`), Amazon.sg, and Carousell are Unbrowse routes. Infinity and Fuwell at Sim Lim Square publish price lists; those are downloaded through Unbrowse and read with `pdftotext -layout`. The harness speaks only Unbrowse for the web (`unb mcp --agent first`, stdio JSON-RPC).
+Pick a use case (`general`, Overwatch / esports 1080p 240Hz, or 1440p high-fps) and a budget in SGD. The result is a parts table with the shop, the price, and whether the part is new or used. Case and cooler are left out.
+
+```sh
+python3 -m pcbuild demo
+python3 -m pcbuild build --profile esports-1080p --budget 3000
+```
+
+## How it works
+
+Unbrowse is the engine. It learns each shop's own request once, then replays that route as a direct call. Dynacore, Amazon.sg, and Carousell are those routes. Infinity and Fuwell at Sim Lim Square publish price lists; those files are fetched the same way and read with `pdftotext -layout`.
+
+The harness speaks to the local node with `unb mcp --agent first` (stdio JSON-RPC). The first visit to a site is one call at a time. Later visits go out together, up to 100 pages in one batch.
+
+Powered by Unbrowse (unbrowse.ai).
 
 ## Install
 

@@ -1,18 +1,20 @@
 ---
-name: unbrowse-pc-build
+name: pc-build-skill
 description: >-
   Use when asked to research PC parts on Reddit and find a best-value build or
   the lowest price per part across Singapore shops (Dynacore, Amazon.sg,
   Carousell, and Sim Lim Square shops Infinity and Fuwell) for a use case and
-  a budget, using Unbrowse. Profiles include general, Overwatch or esports
-  1080p 240Hz, and 1440p high-fps.
+  a budget, in seconds once the shops are warm. Profiles include general,
+  Overwatch or esports 1080p 240Hz, and 1440p high-fps.
 ---
 
-# Unbrowse PC parts, best value
+# PC Build Skill: best-value PC builds in seconds
 
-Research the part, then price it. Reddit is a signal. The shops are the prices. Drive the local Unbrowse node through this repo's harness, not through a browser and not through a hand-rolled HTTP client.
+Research the part, then price it. Reddit is a signal. The shops are the prices. A warm Dynacore call is about 0.3 s, Reddit about 0.6 s, Amazon.sg about 1 s, and Carousell 3–5 s. Run together, the fan-out waits on the slowest shop, not the sum.
 
-The harness is `python3 -m pcbuild`. It speaks `unb mcp --agent first` (one JSON-RPC message per line) and calls `unbrowse_do` / `unbrowse_search`.
+The harness is `python3 -m pcbuild`.
+
+Powered by Unbrowse (unbrowse.ai). Unbrowse is the engine: it learns each shop's own request once, then replays it. Talk to the local node with `unb mcp --agent first` (one JSON-RPC message per line) and the tools `unbrowse_do` / `unbrowse_search`. Do not scrape the shops through a browser or a hand-rolled HTTP client.
 
 ## Before any shop call
 

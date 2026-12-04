@@ -44,7 +44,8 @@ WARM = {
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="pcbuild",
-        description="Reddit research and Singapore PC prices via Unbrowse MCP.",
+        description="PC Build Skill: best-value PC builds in seconds.",
+        epilog="Powered by Unbrowse (unbrowse.ai).",
     )
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--json", action="store_true", help="Print JSON instead of Markdown")

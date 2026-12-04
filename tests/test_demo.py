@@ -31,6 +31,20 @@ class DemoTests(unittest.TestCase):
         self.assertTrue(payload["posts"][0]["titles_only"])
         self.assertTrue(any(timing["ms"] == 4100 and timing["recorded"] for timing in payload["timings"]))
 
+    def test_help_title_is_the_use_case(self) -> None:
+        proc = subprocess.run(
+            [sys.executable, "-m", "pcbuild", "--help"],
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("PC Build Skill: best-value PC builds in seconds.", proc.stdout)
+        self.assertIn("Powered by Unbrowse (unbrowse.ai).", proc.stdout)
+        description = proc.stdout.split("positional arguments:", 1)[0]
+        self.assertNotIn("Unbrowse", description)
+
     def test_dry_run_learn_has_no_pages_batch(self) -> None:
         proc = subprocess.run(
             [sys.executable, "-m", "pcbuild", "learn", "--dry-run"],
