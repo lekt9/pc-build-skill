@@ -1,0 +1,85 @@
+{
+  "resources": {
+    "results": {
+      "products": [
+        {
+          "title": "AMD Ryzen 7 7800X3D",
+          "price": "420.00",
+          "url": "/products/amd-ryzen-7-7800x3d",
+          "available": true,
+          "vendor": "AMD"
+        },
+        {
+          "title": "AMD Ryzen 5 7600",
+          "price": "199.00",
+          "url": "/products/amd-ryzen-5-7600",
+          "available": true,
+          "vendor": "AMD"
+        },
+        {
+          "title": "ASUS TUF Gaming B650-E WIFI",
+          "price": "289.00",
+          "url": "/products/asus-tuf-gaming-b650-e-wifi",
+          "available": true,
+          "vendor": "ASUS"
+        },
+        {
+          "title": "Corsair Vengeance RGB 32GB DDR5-6000 CL30",
+          "price": "920.00",
+          "url": "/products/corsair-vengeance-rgb-32gb-ddr5-6000-cl30",
+          "available": true,
+          "vendor": "Corsair"
+        },
+        {
+          "title": "Corsair Vengeance 32GB DDR5-6000 CL40",
+          "price": "400.00",
+          "url": "/products/corsair-vengeance-32gb-ddr5-6000-cl40",
+          "available": true,
+          "vendor": "Corsair"
+        },
+        {
+          "title": "Kioxia Exceria Basic 1TB",
+          "price": "269.00",
+          "url": "/products/kioxia-exceria-basic-1tb",
+          "available": true,
+          "vendor": "Kioxia"
+        },
+        {
+          "title": "Kioxia Exceria Basic 512GB",
+          "price": "99.00",
+          "url": "/products/kioxia-exceria-basic-512gb",
+          "available": true,
+          "vendor": "Kioxia"
+        },
+        {
+          "title": "MSI MAG A850GL 850W",
+          "price": "169.00",
+          "url": "/products/msi-mag-a850gl-850w",
+          "available": true,
+          "vendor": "MSI"
+        },
+        {
+          "title": "Cooler Master MWE 650W",
+          "price": "99.00",
+          "url": "/products/cooler-master-mwe-650w",
+          "available": true,
+          "vendor": "Cooler Master"
+        },
+        {
+          "title": "Sapphire Pulse RX 9070 XT",
+          "price": "1588.00",
+          "url": "/products/sapphire-pulse-rx-9070-xt",
+          "available": true,
+          "vendor": "Sapphire"
+        },
+        {
+          "title": "Sold out Ryzen 7 7800X3D",
+          "price": "350.00",
+          "url": "/products/sold-out-7800x3d",
+          "available": false,
+          "vendor": "AMD"
+        }
+      ]
+    }
+  }
+}

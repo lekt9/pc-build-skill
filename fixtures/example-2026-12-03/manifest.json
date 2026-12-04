@@ -1,0 +1,11 @@
+{
+  "example_label": "Example from 3 Dec 2026",
+  "example_note": "Illustrative snapshot packaged on 3 Dec 2026. Figures are the reference skill's recorded prices. The sample Infinity list date in the fixture text is 11/28/2026 and the Fuwell line is dated 28/11/2026. Re-run against a live Unbrowse node before buying.",
+  "timing_note": "Per-site milliseconds are the working skill's observed warm-route times (Dynacore about 0.3s, Reddit about 0.6s, Amazon.sg about 1s, Carousell 3-5s). This repository's tests do not measure a live node. PDF rows are parsed from fixture text.",
+  "timings_ms": {
+    "dynacore": 280,
+    "reddit": 640,
+    "amazon_sg": 980,
+    "carousell": 4100
+  }
+}

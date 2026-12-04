@@ -1,0 +1,16 @@
+{
+  "listings": [
+    {
+      "title": "RTX 5070 12GB",
+      "price": "1098",
+      "condition": "used",
+      "url": "https://www.carousell.sg/p/example-rtx-5070"
+    },
+    {
+      "title": "Ryzen 7 7800X3D tray",
+      "price": "400",
+      "condition": "used",
+      "url": "https://www.carousell.sg/p/example-7800x3d"
+    }
+  ]
+}
