@@ -2,7 +2,17 @@
 
 from __future__ import annotations
 
-from pcbuild.match import is_ddr5, psu_watts, ram_cl, ram_gb, ram_speed, ssd_gb, title_matches
+from pcbuild.match import (
+    is_complete_system,
+    is_ddr5,
+    is_laptop_memory,
+    psu_watts,
+    ram_cl,
+    ram_gb,
+    ram_speed,
+    ssd_gb,
+    title_matches,
+)
 from pcbuild.models import BuildLine, Offer
 from pcbuild.profiles import Profile
 
@@ -73,7 +83,11 @@ def _preferred(offers: list[Offer], profile: Profile, part: str) -> list[Offer]:
 
 def _meets(offer: Offer, profile: Profile, part: str) -> bool:
     title = offer.title
+    if part in {"cpu", "gpu", "motherboard"} and is_complete_system(title):
+        return False
     if part == "ram":
+        if is_laptop_memory(title):
+            return False
         gb = ram_gb(title)
         speed = ram_speed(title)
         cl = ram_cl(title)

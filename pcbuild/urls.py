@@ -59,7 +59,10 @@ def carousell_url(query: str) -> str:
 
 def reddit_url(query: str, subreddit: str = "buildapc") -> str:
     q = quote_plus(query)
+    # The HTML search page is the warm route on this node. /search.json
+    # opened the node's browser (how: browse); this harness does not drive
+    # unbrowse_browse.
     return (
-        f"{REDDIT_ORIGIN}/r/{quote(subreddit, safe='')}/search.json"
-        f"?q={q}&restrict_sr=1&sort=relevance&limit=25"
+        f"{REDDIT_ORIGIN}/r/{quote(subreddit, safe='')}/search/"
+        f"?q={q}&restrict_sr=1&sort=relevance"
     )

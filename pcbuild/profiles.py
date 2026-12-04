@@ -59,7 +59,7 @@ PROFILES: dict[str, Profile] = {
         psu_min_w=750,
         research_query="7800X3D esports 1080p 240Hz",
         searches={
-            "cpu": ("Ryzen 7 7800X3D",),
+            "cpu": ("Ryzen 7 7800X3D", "Ryzen 7 9800X3D"),
             "motherboard": ("TUF B650-E WIFI", "B650M-E"),
             "ram": ("Vengeance RGB RS", "T-Create Expert", "KingBank KRRB", "DDR5-6000 32GB"),
             "ssd": ("Kioxia Exceria Basic 1TB",),

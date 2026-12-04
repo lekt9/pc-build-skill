@@ -146,14 +146,44 @@ def parse_amazon(data: Any, page: Page) -> list[Offer]:
     return dedupe_offers(offers)
 
 
+_AMAZON_CHROME = re.compile(
+    r"""^(
+        price,\s*product\s*page|
+        \d+(?:\.\d+)?\s*out of 5 stars|
+        \(\d+(?:\.\d+)?[kKmM]?\)|
+        \d+(?:\.\d+)?|
+        \d+\+?\s*bought in past month|
+        best seller|
+        in processors|
+        add to cart|
+        get|
+        off|
+        sponsored|
+        overall pick|
+        amazon'?s choice|
+        limited time deal|
+        check each product page.*|
+        results|
+        sort by:|
+        featured|
+        new
+    )$""",
+    re.I | re.X,
+)
+
+
 def _title_before(lines: list[str], index: int) -> str:
-    for cursor in range(index - 1, max(-1, index - 4), -1):
+    for cursor in range(index - 1, max(-1, index - 14), -1):
         candidate = lines[cursor].strip()
         if not candidate or _AMAZON_PRICE.search(candidate):
             continue
         if candidate.casefold() in {"new", "sponsored", "free delivery"}:
             continue
         if re.fullmatch(r"used.*", candidate, re.I):
+            continue
+        if _AMAZON_CHROME.fullmatch(candidate):
+            continue
+        if len(candidate) < 8:
             continue
         return candidate
     return ""
@@ -296,7 +326,75 @@ def _reddit_children(data: Any) -> list[dict[str, Any]]:
         return out
     if isinstance(data.get("posts"), list):
         return [item for item in data["posts"] if isinstance(item, dict)]
+    from_links = _reddit_from_links(data.get("links"))
+    if from_links:
+        return from_links
+    text = data.get("text")
+    if isinstance(text, str) and text.strip():
+        return _reddit_from_search_text(text)
     return []
+
+
+def _reddit_from_links(links: Any) -> list[dict[str, Any]]:
+    if not isinstance(links, list):
+        return []
+    posts: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for item in links:
+        if not isinstance(item, dict):
+            continue
+        url = str(item.get("url") or "")
+        title = str(item.get("text") or "").strip()
+        if "/comments/" not in url or not title:
+            continue
+        if title.lower() in {"comments", "votes", "vote", "share"}:
+            continue
+        if url in seen:
+            continue
+        seen.add(url)
+        if title.lower().startswith("title:"):
+            title = title[6:].strip()
+        sub = ""
+        parts = url.split("/r/")
+        if len(parts) > 1:
+            sub = parts[1].split("/", 1)[0]
+        posts.append({"title": title, "url": url, "permalink": url, "subreddit": sub})
+    return posts
+
+
+def _reddit_from_search_text(text: str) -> list[dict[str, Any]]:
+    skip = {
+        "show results from",
+        "all of reddit",
+        "votes",
+        "vote",
+        "comments",
+        "comment",
+        "share",
+        "·",
+        "",
+    }
+    posts: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    sub = ""
+    for raw in text.splitlines():
+        line = raw.strip()
+        low = line.casefold()
+        if low.startswith("r/") and "/" not in line[2:]:
+            sub = line[2:]
+            continue
+        if low in skip or low.startswith("r/"):
+            continue
+        if line.startswith("Title:"):
+            line = line[6:].strip()
+        if len(line) < 16:
+            continue
+        key = line.casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        posts.append({"title": line, "subreddit": sub})
+    return posts
 
 
 _DATE_RE = re.compile(r"\b(\d{1,2}/\d{1,2}/20\d{2})\b")
@@ -322,6 +420,23 @@ def price_tokens_in_cell(cell: str) -> list[str]:
     return found
 
 
+
+def _peel_leading_prices(cell: str) -> tuple[str, list[str]]:
+    """Strip prices glued to the front of a title from the previous column."""
+    peeled: list[str] = []
+    rest = cell.strip()
+    while rest:
+        prices = price_tokens_in_cell(rest)
+        if not prices:
+            break
+        match = re.match(rf"{re.escape(prices[0])}\s+(.*)$", rest)
+        if not match:
+            break
+        peeled.append(prices[0])
+        rest = match.group(1).strip()
+    return rest, peeled
+
+
 def parse_price_list(text: str, page: Page) -> list[Offer]:
     """Parse `pdftotext -layout` text. Columns are split on two or more spaces.
 
@@ -339,11 +454,17 @@ def parse_price_list(text: str, page: Page) -> list[Offer]:
         if not stripped:
             continue
         cells = re.split(r"\s{2,}", stripped)
-        matched = [cell for cell in cells if title_matches(cell, page.query)]
-        if not matched and len(cells) == 1 and title_matches(stripped, page.query):
-            matched = [stripped]
-        for cell in matched:
-            offers.append(_cell_offer(cell, page, list_date))
+        cleaned: list[str] = []
+        for cell in cells:
+            # A previous column's price often glues to the start of the next title.
+            rest, _peeled = _peel_leading_prices(cell)
+            cleaned.append(rest or cell)
+        matched_at = [index for index, cell in enumerate(cleaned) if title_matches(cell, page.query)]
+        if not matched_at and len(cleaned) == 1 and title_matches(stripped, page.query):
+            matched_at = [0]
+        for index in matched_at:
+            neighbor = cleaned[index + 1] if index + 1 < len(cleaned) else ""
+            offers.append(_cell_offer(cleaned[index], page, list_date, neighbor=neighbor))
     return dedupe_offers(offers)
 
 
@@ -354,9 +475,16 @@ def _strip_prices(cell: str, prices: list[str]) -> str:
     return re.sub(r"\s+", " ", title).strip()
 
 
-def _cell_offer(cell: str, page: Page, list_date: str | None) -> Offer:
+def _cell_offer(cell: str, page: Page, list_date: str | None, neighbor: str = "") -> Offer:
     prices = price_tokens_in_cell(cell)
     title = _strip_prices(cell, prices) or cell
+    if not prices and neighbor:
+        neighbor_prices = price_tokens_in_cell(neighbor)
+        if len(neighbor_prices) == 1:
+            extra = _strip_prices(neighbor, neighbor_prices)
+            if extra:
+                title = f"{title} {extra}".strip()
+            prices = neighbor_prices
     shop = SOURCE_LABEL.get(page.site, page.site)
     base = f"{shop} price list"
     if list_date:

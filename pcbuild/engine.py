@@ -17,7 +17,7 @@ from pcbuild.adapters import (
 )
 from pcbuild.fixture import FixtureStore
 from pcbuild.mcp import MAX_PAGES, UnbrowseClient, UnbrowseError, chunk_pages
-from pcbuild.pdftext import PdfTextError, coerce_price_list
+from pcbuild.pdftext import PdfTextError, coerce_price_list, fetch_published_pdf, is_file_refusal
 from pcbuild.models import BuildResult, FetchResult, Offer, Page, Post, Timing
 from pcbuild.pages import REDDIT_SUBS, as_mcp_page, learn_page, search_page
 from pcbuild.profiles import Profile, resolve_profile
@@ -157,11 +157,29 @@ class LiveSource:
                 result = self._one(page, wait_ms=LEARN_WAIT_MS, phase="pdf")
                 execution.timings.append(_timing(result, "pdf"))
                 execution.warnings.extend(_warnings(result))
+                text = None
                 try:
                     text = coerce_price_list(result.data)
                 except (PdfTextError, ValueError) as exc:
                     execution.warnings.append(f"{page.site}: {exc}")
-                    continue
+                if text is None and (is_file_refusal(result.error) or not result.data):
+                    started = time.perf_counter()
+                    try:
+                        text = fetch_published_pdf(page.url)
+                        wall = int((time.perf_counter() - started) * 1000)
+                        execution.timings.append(
+                            Timing(
+                                site=page.site,
+                                how="file",
+                                ms=wall,
+                                wall_ms=wall,
+                                url=page.url,
+                                phase="pdf",
+                            )
+                        )
+                    except (PdfTextError, OSError) as exc:
+                        execution.warnings.append(f"{page.site}: fetched as a file: {exc}")
+                        continue
                 if text is None:
                     execution.warnings.append(
                         f"{page.site} returned no price-list text. fields were {FIELDS}."

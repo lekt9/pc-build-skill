@@ -8,7 +8,13 @@ QUALIFIERS = {"ti", "xt", "super"}
 
 
 def tokens(text: str) -> list[str]:
-    raw = re.sub(r"[^a-z0-9]+", " ", text.casefold()).split()
+    # Split glued GPU/RAM forms (rtx5070, PC6000, 6000MHz) without breaking B650M vs B650-E.
+    lowered = re.sub(r"(?i)(\d)\s*x3d", r"\1x3d", text.casefold())
+    lowered = re.sub(r"(?i)\b(rtx|gtx|gt|rx)(\d)", r"\1 \2", lowered)
+    lowered = re.sub(r"(?i)\bpc\s*-?\s*(\d{4})", r"pc \1", lowered)
+    lowered = re.sub(r"(?i)(\d{4})\s*mhz", r"\1 mhz", lowered)
+    lowered = re.sub(r"(?i)(\d{3,5})(xt|ti|super)\b", r"\1 \2", lowered)
+    raw = re.sub(r"[^a-z0-9]+", " ", lowered).split()
     out: list[str] = []
     for token in raw:
         if token == "x3d" and out and out[-1][-1].isdigit():
@@ -91,3 +97,23 @@ def parse_price(value: object) -> float | None:
         return None
     number = float(match.group(0))
     return number if number > 0 else None
+
+
+def is_laptop_memory(title: str) -> bool:
+    return bool(re.search(r"so-?dimm|notebook memory|laptop (ram|memory|stick)", title, re.I))
+
+
+def is_complete_system(title: str) -> bool:
+    """Laptops, mini PCs, and prebuilts are not discrete parts."""
+    text = title.casefold()
+    if re.search(r"\b(laptop|notebook|ultrabook|zephyrus|vivobook|zenbook|macbook|legion\s+\d|cyborg|gram)\b", text):
+        return True
+    if re.search(r"\b(mini\s*pc|barebone|pre-?built|gaming desktop)\b", text):
+        return True
+    if re.search(r"\b(win\s*11|windows\s*11|w11h|win11h)\b", text) and re.search(r"\b(ssd|ram)\b", text):
+        return True
+    if re.search(r"\b(15\.6|16in|16\"|14\"|13\.3)\b", text) and re.search(r"\b(rtx|radeon|geforce)\b", text):
+        return True
+    if re.search(r"motherboard\s*&\s*amd|motherboard\s+and\s+amd", text):
+        return True
+    return False
